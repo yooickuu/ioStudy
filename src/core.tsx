@@ -37,6 +37,7 @@ async function post(path: string, body: unknown, token?: string) {
     headers: {
       'Content-Type': 'application/json',
       'X-Aitu': '1',
+      ...(location.hostname.endsWith('.workers.dev') && localStorage.getItem('iostudy:owner') ? {'X-Owner':localStorage.getItem('iostudy:owner')!}:{}),
       ...(token ? { Authorization: 'Bearer ' + token } : {}),
     },
     body: JSON.stringify(body),
@@ -82,7 +83,7 @@ export function api(path: string, body: unknown = {}) {
       if (await get<boolean>('paused')) throw Error('paused')
       const saved = await get<State>('data')
       if (!saved) throw Error('reset')
-      body = { ...saved, draft: undefined }
+      body = { ...saved, draft: undefined, ...(location.hostname.endsWith('.workers.dev') ? {profile:null,theme:'system'} : {}) }
     }
     const fresh = await get<boolean>('fresh')
     let token = cross ? await get<string>(tokenKey) : undefined

@@ -8,6 +8,7 @@ export const notify = 'Уведомления|Notifications|Хабарланды
 const unavailable =
   'Сервер временно недоступен|Server temporarily unavailable|Сервер уақытша қолжетімсіз'
 const messages: Record<string, string> = {
+  owner: 'Для серверных функций введите ключ владельца в настройках.|Enter the owner key in settings to enable server features.|Сервер үшін баптауларда иесінің кілтін енгізіңіз.',
   url: 'Неверная ссылка. Скопируйте адрес из экспорта календаря Moodle.|Copy a valid calendar export URL from Moodle.|Moodle күнтізбесін экспорттау сілтемесін көшіріңіз.',
   login:
     'Moodle вернул страницу входа. Получите новую ссылку.|Moodle returned a login page. Get a new link.|Moodle кіру бетін қайтарды. Жаңа сілтеме алыңыз.',
@@ -34,7 +35,8 @@ export function Moodle({ close }: { close: () => void }) {
     [busy, load] = useState(false),
     [error, report] = useState('')
   async function call(path: string) {
-    if (busy || localOnly) return
+    if (busy) return
+    if (localOnly) { report(unavailable); return }
     load(true)
     report('')
     try {
@@ -126,15 +128,9 @@ export function Moodle({ close }: { close: () => void }) {
             {t(
               'В разделе Export calendar выберите события и период.|Under Export calendar, choose events and a date range.|Export calendar бөлімінде оқиғалар мен мерзімді таңдаңыз.',
             )}{' '}
-            {localOnly
-              ? t(
-                  'Нажмите Export и сохраните .ics.|Choose Export to save the .ics file.|Export батырмасымен .ics файлын сақтаңыз.',
-                )
-              : t(
-                  'Нажмите Get calendar URL и скопируйте ссылку.|Choose Get calendar URL and copy the link.|Get calendar URL басып, сілтемені көшіріңіз.',
-                )}
+            {t('Нажмите Get calendar URL и скопируйте ссылку.|Choose Get calendar URL and copy the link.|Get calendar URL басып, сілтемені көшіріңіз.')}
           </p>
-          {!localOnly && (
+          {(
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -169,7 +165,7 @@ export function Moodle({ close }: { close: () => void }) {
           {t(error)}
         </p>
       )}
-      <label className={localOnly ? 'primary' : 'text'}>
+      <label className="text">
         <FileUp size={18} />
         {t('Импорт файла .ics|Import .ics file|.ics файлын импорттау')}
         <input

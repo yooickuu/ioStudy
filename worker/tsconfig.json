@@ -1,0 +1,17 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": [
+      "node",
+      "@cloudflare/workers-types"
+    ],
+    "noUnusedLocals": true
+  },
+  "include": [
+    "./*.ts",
+    "../shared",
+    "../server/reminders.ts",
+    "../tests/cloudflare.test.ts"
+  ],
+  "exclude": []
+}

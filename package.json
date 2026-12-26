@@ -12,7 +12,9 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "lint": "eslint src server shared tests"
+    "lint": "eslint src server shared tests",
+    "deploy": "BASE_PATH=/ npm run build && wrangler deploy",
+    "worker:check": "tsc --noEmit --project worker/tsconfig.json"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
@@ -31,6 +33,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@eslint/js": "^9.39.5",
     "@tailwindcss/vite": "^4.3.5",
     "@types/express": "^5.0.6",
@@ -49,6 +52,7 @@
     "vitest": "^4.1.12",
     "workbox-precaching": "^7.4.1",
     "workbox-routing": "^7.4.1",
-    "workbox-strategies": "^7.4.1"
+    "workbox-strategies": "^7.4.1",
+    "wrangler": "^4.177.0"
   }
 }

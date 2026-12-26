@@ -17,7 +17,7 @@ import {
   Trash2,
   UserRound,
 } from 'lucide-react'
-import { exportSchedule, initial, local } from '../shared/model'
+import { exportSchedule, initial, local, stateSchema, taskSchema } from '../shared/model'
 import { useHub, Sheet, Row, erase, download, localOnly, base } from './core'
 import { ProfileForm, Template, languages } from './profile'
 import { Import, scheduleLabel, importLabel } from './schedule'
@@ -220,6 +220,29 @@ export function Settings() {
       {modal === 'data' && (
         <Sheet title={t(storage)} close={close}>
           <div className="group">
+            {location.hostname.endsWith('.workers.dev') && <Row icon={CloudOff} label={t('Доступ владельца|Owner access|Иесінің рұқсаты')} action={() => {
+              const key = prompt(t('Введите ключ владельца|Enter owner key|Иесінің кілтін енгізіңіз'))
+              if (key?.trim()) { localStorage.setItem('iostudy:owner', key.trim()); location.reload() }
+            }} />}
+            <label className="row">
+              {t('Восстановить экспорт данных|Restore exported data|Экспортты қалпына келтіру')}
+              <input type="file" accept=".json,application/json" onChange={async e => {
+                const file=e.target.files?.[0]; e.target.value=''
+                if(!file || file.size>5000000)return
+                try {
+                  const data=JSON.parse(await file.text())
+                  const parsed=stateSchema.parse(data)
+                  if(data.feed?.events) {
+                    const events=taskSchema.array().max(2000).parse(data.feed.events)
+                    parsed.tasks=Array.from(new Map([...parsed.tasks,...events.map(x=>({...x,source:'ics' as const}))].map(x=>[x.id,x])).values())
+                    stateSchema.parse(parsed)
+                  }
+                  if(!confirm(t('Заменить локальные данные из экспорта?|Replace local data from export?|Жергілікті деректерді ауыстыру керек пе?')))return
+                  parsed.prefs.enabled=false
+                  await save(parsed)
+                } catch { alert(t('Некорректный файл экспорта|Invalid export file|Экспорт файлы жарамсыз')) }
+              }} />
+            </label>
             <Row
               icon={Download}
               label={t('Экспорт данных|Export data|Деректерді экспорттау')}

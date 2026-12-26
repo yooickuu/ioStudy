@@ -267,7 +267,7 @@ export function Welcome() {
               first
               draft={profile}
               done={async (p) => {
-                if (!(await save({ draft: p, ...(profile?.group !== p.group ? { lessons: [] } : {}) })))
+                if (!(await save({ draft: p })))
                   return
                 choose(p)
                 go(1)
@@ -275,9 +275,7 @@ export function Welcome() {
             />
           ) : step === 1 ? (
             <>
-              {profile?.group === 'SE-2628' ? (
-                <Template group={profile.group} done={next} />
-              ) : (
+              {
                 <div className="group">
                   <Row
                     icon={Plus}
@@ -291,7 +289,7 @@ export function Welcome() {
                     action={() => open('import')}
                   />
                 </div>
-              )}
+              }
               <button className="text" onClick={next}>
                 {t('Пропустить|Skip|Өткізу')}
               </button>
