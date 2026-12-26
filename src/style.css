@@ -168,8 +168,9 @@ header,
   gap: 9px;
 }
 .brand img {
-  width: 36px;
-  border-radius: 10px;
+  width: 40px;
+  height: auto;
+  object-fit: contain;
 }
 .circle,
 .language,
@@ -1825,5 +1826,23 @@ input::placeholder {
     bottom: 10px;
     left: 110px;
     max-width: 35%;
+  }
+}
+
+.settingsBrand {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+.aboutBrand {
+  width: 68px;
+  align-self: center;
+}
+:root[data-theme='dark'] :is(.brand img, .settingsBrand, .aboutBrand) {
+  filter: drop-shadow(0 1px 3px #9ac3ff42);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.brand img, .settingsBrand, .aboutBrand) {
+    filter: drop-shadow(0 1px 3px #9ac3ff42);
   }
 }

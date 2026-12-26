@@ -44,14 +44,14 @@ export default defineConfig({
         background_color: '#f5f7fb',
         icons: [192, 512]
           .map((n) => ({
-            src: base + 'iostudy-' + n + '.png',
+            src: base + 'iostudy-v2-' + n + '.png',
             sizes: n + 'x' + n,
             type: 'image/png',
             purpose: 'any',
           }))
           .concat([
             {
-              src: base + 'iostudy-maskable.png',
+              src: base + 'iostudy-v2-maskable.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',

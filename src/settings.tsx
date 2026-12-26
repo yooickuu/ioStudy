@@ -64,6 +64,7 @@ export function Settings() {
     <>
       <header>
         <h1>{t('Настройки|Settings|Баптаулар')}</h1>
+        <img className="settingsBrand" src={base + 'iostudy-v2-brand.png'} alt="ioStudy" />
       </header>
       <div className="group">
         <Row
@@ -199,6 +200,7 @@ export function Settings() {
       )}
       {modal === 'about' && (
         <Sheet title="ioStudy · 1.0.0" close={close}>
+          <img className="aboutBrand" src={base + 'iostudy-v2-brand.png'} alt="" />
           <p>
             {t(
               'Независимый студенческий проект. Неофициальное приложение.|Independent, unofficial student project.|Тәуелсіз студенттік жоба. Бейресми қосымша.',

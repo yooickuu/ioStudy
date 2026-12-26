@@ -1,8 +1,10 @@
+import { setCacheNameDetails } from 'workbox-core'
 import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching'
 import { registerRoute } from 'workbox-routing'
 import { CacheFirst } from 'workbox-strategies'
 declare let self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<{ url: string; revision: string }> }
 const mapCache = 'aitu-map-' + self.registration.scope
+setCacheNameDetails({ precache: 'precache-iostudy-v2' })
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 registerRoute(
@@ -19,7 +21,7 @@ self.addEventListener('push', (e) => {
     self.registration.showNotification(title, {
       body,
       tag,
-      icon: new URL('iostudy-192.png', self.registration.scope).href,
+      icon: new URL('iostudy-v2-192.png', self.registration.scope).href,
       data: path,
     }),
   )

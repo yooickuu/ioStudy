@@ -24,7 +24,7 @@ export const languages = { ru: 'Русский', en: 'English', kk: 'Қазақ�
 export function Brand() {
   return (
     <div className="brand">
-      <img src={base + 'iostudy.svg'} alt="" />
+      <img src={base + 'iostudy-v2-brand.png'} alt="" />
       ioStudy
     </div>
   )
