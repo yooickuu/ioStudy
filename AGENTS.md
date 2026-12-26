@@ -1,0 +1,8 @@
+# ioStudy
+
+- Node 24.12+, npm ci, npm run dev (Express + Vite на 127.0.0.1:5173). Проверки — npm run typecheck, npm run lint, npm test, npm run build. Production и SW — npm start после сборки.
+- src/main.tsx — HashRouter, главная и навигация. core.tsx — IndexedDB, сессия, синхронизация, UI. changes.ts объединяет независимые правки вкладок внутри транзакции. MotionRows.tsx анимирует изменения списков. Переводы через t('RU|EN|KK'). profile, schedule, tasks, settings, Campus — разделы. Integrations.tsx — Moodle и push, mapView.ts — жесты карты, Choice.tsx — выбор темы и языка. Не менять префикс IndexedDB aitu-hub без миграции. CSS mobile-first, контрольный экран 390×844.
+- shared/model.ts — Zod, время Asia/Almaty, повторения и исключения. shared/se-2628.json — 22 исходные пары, только после подтверждения периода. Не заменять изменения пользователя при обновлении.
+- shared/calendar.ts — импорт. Изолированные воркеры src/parser.ts и server/parse.mjs. server/app.ts — API устройства. store.ts — SQLite, шифрование, синхронизация и доставка. reminders.ts — расчёт. Сервер принимает только локальную часть состояния. Пометки done хранятся отдельно по UID.
+- src/maps — статические SVG из Yuujiso/aitumap (MIT), загружаются только при открытии карты. Не добавлять недостоверные данные, сохранять атрибуцию. src/sw.ts не кэширует API.
+- Pages — yooickuu/ioStudy, ветка main, статический frontend. Публиковать только по команде владельца. Никогда не логировать ссылки Moodle, не коммитить .env, data, ключи, БД и выгрузки. В тестах использовать временную БД и фикстуры. Проверять сборку и с BASE_PATH=/ioStudy/.
