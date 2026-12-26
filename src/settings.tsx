@@ -223,10 +223,6 @@ export function Settings() {
       {modal === 'data' && (
         <Sheet title={t(storage)} close={close}>
           <div className="group">
-            {location.hostname.endsWith('.workers.dev') && <Row icon={CloudOff} label={t('Доступ владельца|Owner access|Иесінің рұқсаты')} action={() => {
-              const key = prompt(t('Введите ключ владельца|Enter owner key|Иесінің кілтін енгізіңіз'))
-              if (key?.trim()) { localStorage.setItem('iostudy:owner', key.trim()); location.reload() }
-            }} />}
             <label className="row">
               {t('Восстановить экспорт данных|Restore exported data|Экспортты қалпына келтіру')}
               <input type="file" accept=".json,application/json" onChange={async e => {

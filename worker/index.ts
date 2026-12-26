@@ -96,6 +96,12 @@ export class UserData extends DurableObject<Env> {
  const n=limit?.minute===minute?limit.n+1:1
  if(n>120)return json({code:'429'},429)
  await this.ctx.storage.put('limit',{minute,n})
+ if(path==='/api/moodle/connect'||path==='/api/moodle/refresh'){
+ const mlimit=await this.ctx.storage.get<{minute:number,n:number}>('mlimit')
+ const mn=mlimit?.minute===minute?mlimit.n+1:1
+ if(mn>6)return json({code:'429'},429)
+ await this.ctx.storage.put('mlimit',{minute,n:mn})
+ }
  if(pruneAttendance(d)){await this.ctx.storage.put('data',d);await this.next(d)}
  if(path==='/api/status')return json({alarm:await this.ctx.storage.getAlarm(),lastAlarm:await this.ctx.storage.get('lastAlarm'),lastPush:await this.ctx.storage.get('lastPush'),tasks:d.state.tasks.length,jobs:d.jobs.length,claimed:Object.keys(d.sent).length,connected:d.feed.connected,pushActive:!!d.subscription&&d.state.prefs.enabled})
  if(path==='/api/key')return json({key:this.env.VAPID_PUBLIC_KEY})
@@ -197,9 +203,12 @@ export default {
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request)
  if(request.method!=='POST'||request.headers.get('Origin')!==url.origin||request.headers.get('X-Aitu')!=='1'||!request.headers.get('Content-Type')?.startsWith('application/json'))return json({code:'403'},403)
  if(Number(request.headers.get('Content-Length')||0)>3000000)return json({code:'size'},413)
- if(!env.OWNER_KEY || !env.DATA_KEY)return json({code:'unavailable'},503)
+ if(!env.DATA_KEY)return json({code:'unavailable'},503)
+ if(url.pathname==='/api/status'){
+ if(!env.OWNER_KEY)return json({code:'unavailable'},503)
  const supplied=request.headers.get('X-Owner')||''
  if(!timingSafeEqual(Buffer.from(hash(supplied)),Buffer.from(hash(env.OWNER_KEY))))return json({code:'owner'},403)
+ }
  let token=request.headers.get('Cookie')?.match(/(?:^|; *)__Host-iostudy=([\w-]{43})(?:;|$)/)?.[1]
  const fresh=url.pathname==='/api/session' && (await request.clone().json() as {fresh?:boolean}).fresh
  const created=!token||fresh

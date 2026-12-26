@@ -38,7 +38,6 @@ async function post(path: string, body: unknown, token?: string) {
     headers: {
       'Content-Type': 'application/json',
       'X-Aitu': '1',
-      ...(location.hostname.endsWith('.workers.dev') && localStorage.getItem('iostudy:owner') ? {'X-Owner':localStorage.getItem('iostudy:owner')!}:{}),
       ...(token ? { Authorization: 'Bearer ' + token } : {}),
     },
     body: JSON.stringify(body),

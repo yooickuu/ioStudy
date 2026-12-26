@@ -1,7 +1,7 @@
 import { describe,it,expect,vi } from 'vitest'
 vi.mock('cloudflare:workers',()=>({DurableObject:class {constructor(public ctx:unknown,public env:unknown){}}}))
 vi.mock('web-push',()=>({generateRequestDetails:()=>({endpoint:'https://fcm.googleapis.com/fake',headers:{},body:Buffer.from('encrypted')})}))
-import { UserData } from '../worker/index'
+import worker, { UserData } from '../worker/index'
 import { initial,local } from '../shared/model'
 function fixture(){
  const data=new Map<string,unknown>();let alarm:number|null=null
@@ -13,6 +13,39 @@ function fixture(){
  return {user,call,data}
 }
 describe('Cloudflare storage and alarms',()=>{
+ it('isolates independent user sessions and protects admin status with OWNER_KEY',async()=>{
+  const objects=new Map<string,ReturnType<typeof fixture>>()
+  const env={
+   DATA_KEY:Buffer.alloc(32,1).toString('base64'),
+   OWNER_KEY:'secret-owner',
+   VAPID_PUBLIC_KEY:'public',VAPID_PRIVATE_KEY:'private',VAPID_SUBJECT:'https://example.com',
+   ASSETS:{fetch:async()=>new Response('ok')},
+   USERS:{
+    idFromName:(name:string)=>name,
+    get:(id:string)=>{if(!objects.has(id))objects.set(id,fixture());return {fetch:(r:Request)=>objects.get(id)!.user.fetch(r)}},
+   },
+  }
+  const req=(path:string,body:unknown={},cookie='',owner='')=>worker.fetch(
+   new Request('https://example.com/api/'+path,{
+    method:'POST',
+    headers:{Origin:'https://example.com','X-Aitu':'1','Content-Type':'application/json',...(cookie?{Cookie:cookie}:{}),...(owner?{'X-Owner':owner}:{})},
+    body:JSON.stringify(body),
+   }),
+   env as never,
+  )
+  const s1=await req('session');const s2=await req('session')
+  expect(s1.status).toBe(200);expect(s2.status).toBe(200)
+  const c1=s1.headers.get('set-cookie')!.split(';')[0]
+  const c2=s2.headers.get('set-cookie')!.split(';')[0]
+  expect(c1).not.toBe(c2)
+  const task={id:'t1',title:'Only A',subject:'',due:local(Date.now()+3600000),note:'',priority:1,remind:true,source:'personal',kind:'',link:''}
+  expect((await req('sync',{...initial,tasks:[task]},c1)).status).toBe(200)
+  expect((await req('status',{},c1)).status).toBe(403)
+  const st1=(await (await req('status',{},c1,'secret-owner')).json()) as {tasks:number}
+  const st2=(await (await req('status',{},c2,'secret-owner')).json()) as {tasks:number}
+  expect(st1.tasks).toBe(1);expect(st2.tasks).toBe(0)
+  expect((await req('key',{},c2)).status).toBe(200)
+ })
  it('persists minimal state, schedules and claims once, disables future push, deletes data',async()=>{
  const {user,call,data}=fixture()
  await call('session')
