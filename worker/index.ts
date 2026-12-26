@@ -3,7 +3,7 @@ import { createHash, randomBytes, createCipheriv, createDecipheriv, timingSafeEq
 import { generateRequestDetails, type PushSubscription } from 'web-push'
 import { initial, emptyFeed, stateSchema, type State, type Feed } from '../shared/model'
 import { calendar } from '../shared/calendar'
-import { pastedCalendar, calendarUrl } from '../shared/moodle'
+import { pastedCalendar, calendarUrl, isAttendance } from '../shared/moodle'
 import { plan, type Job } from '../server/reminders'
 interface Env {
  ASSETS: Fetcher; USERS: DurableObjectNamespace<UserData>
@@ -58,6 +58,28 @@ async function download(value:string) {
  }
  throw new MoodleError('access',{cause:'redirects'})
 }
+function pruneAttendance(d: RecordData) {
+  const removed = new Set<string>()
+  const nextEvents = d.feed.events.filter((x) => {
+    if (isAttendance(x)) {
+      removed.add(x.id)
+      return false
+    }
+    return true
+  })
+  const nextTasks = d.state.tasks.filter((x) => {
+    if (x.source !== 'personal' && isAttendance(x)) {
+      removed.add(x.id)
+      return false
+    }
+    return true
+  })
+  if (!removed.size) return false
+  d.feed = { ...d.feed, events: nextEvents }
+  d.state = { ...d.state, tasks: nextTasks }
+  d.jobs = d.jobs.filter((j) => !removed.has(j.path.replace(/^\/tasks\//, '')))
+  return true
+}
 type RecordData = { state: State; feed: Feed; url?:string; subscription?:string; refresh:number; expires:number; pushFrom:number; jobs:Job[]; sent:Record<string,number> }
 export class UserData extends DurableObject<Env> {
  async fetch(request:Request) {
@@ -74,6 +96,7 @@ export class UserData extends DurableObject<Env> {
  const n=limit?.minute===minute?limit.n+1:1
  if(n>120)return json({code:'429'},429)
  await this.ctx.storage.put('limit',{minute,n})
+ if(pruneAttendance(d)){await this.ctx.storage.put('data',d);await this.next(d)}
  if(path==='/api/status')return json({alarm:await this.ctx.storage.getAlarm(),lastAlarm:await this.ctx.storage.get('lastAlarm'),lastPush:await this.ctx.storage.get('lastPush'),tasks:d.state.tasks.length,jobs:d.jobs.length,claimed:Object.keys(d.sent).length,connected:d.feed.connected,pushActive:!!d.subscription&&d.state.prefs.enabled})
  if(path==='/api/key')return json({key:this.env.VAPID_PUBLIC_KEY})
  if(path==='/api/delete') {await this.ctx.storage.deleteAlarm();await this.ctx.storage.deleteAll();return json({})}
@@ -100,7 +123,7 @@ export class UserData extends DurableObject<Env> {
  if(!url)return json({code:'url'},400)
  await this.refresh(d,url)
  }else return json({code:'404'},404)
- this.schedule(d,old);await this.ctx.storage.put('data',d);await this.next(d)
+ this.schedule(d,old);pruneAttendance(d);await this.ctx.storage.put('data',d);await this.next(d)
  return json({...d.feed,pushActive:!!d.subscription&&d.state.prefs.enabled,subscribed:!!d.subscription})
  }catch(e){
  const code=e instanceof Error?e.message:'upstream'
@@ -135,6 +158,7 @@ export class UserData extends DurableObject<Env> {
  const d=await this.ctx.storage.get<RecordData>('data');if(!d)return
  await this.ctx.storage.put('lastAlarm',Date.now())
  if(d.expires<Date.now()){await this.ctx.storage.deleteAll();return}
+ pruneAttendance(d)
  const old=structuredClone(d)
  if(d.url && d.refresh<=Date.now()) {
  try{await this.refresh(d,unseal(d.url,this.env.DATA_KEY))}catch(e){
@@ -142,6 +166,7 @@ export class UserData extends DurableObject<Env> {
  d.feed.error=true;d.refresh=Date.now()+900000
  }
  }
+ pruneAttendance(d)
  this.schedule(d,old.feed.last!==d.feed.last?old:undefined)
  await this.ctx.storage.put('data',d)
  // Reschedule before delivery so a runtime interruption cannot strand the object.

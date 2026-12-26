@@ -1,5 +1,6 @@
 import ICAL from 'ical.js'
 import Papa from 'papaparse'
+import { isAttendance } from './moodle'
 import {
   colors,
   epoch,
@@ -121,6 +122,7 @@ export async function calendar(text: string, source: 'ics' | 'moodle' | 'schedul
           const subject =
             value('x-moodle-course') || value('x-course-name') || value('x-moodle-course-name')
           const key = 'event_' + (await uid(item.uid + (recurring ? '@' + occurrence.toString() : '')))
+          if (isAttendance({ source, title, kind, link })) continue
           const due = startDate.isDate ? shift(end.slice(0, 10), -1) + 'T23:59' : start
           tasks.set(
             key,

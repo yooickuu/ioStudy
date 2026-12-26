@@ -13,6 +13,7 @@ import { applyChanges } from './changes'
 import { createPortal } from 'react-dom'
 import { X, ChevronRight, Search } from 'lucide-react'
 import { emptyFeed, initial, local, minutesLeft, zone, type State, type Feed } from '../shared/model'
+import { isAttendance } from '../shared/moodle'
 export const base = import.meta.env.BASE_URL
 const store = createStore('aitu-hub:' + base, 'app')
 const get = <T,>(key: string) => read<T>(key, store)
@@ -212,24 +213,20 @@ export function Provider({ children }: { children: ReactNode }) {
   }
   function update(f: Feed) {
     if (resetting) return
+    const events = f.events.filter((x) => !isAttendance(x))
+    const cleaned = events.length === f.events.length ? f : { ...f, events }
     setFeed((prev) =>
-      prev.connected === f.connected &&
-      prev.last === f.last &&
-      prev.error === f.error &&
-      prev.pushActive === f.pushActive &&
-      prev.subscribed === f.subscribed
+      prev.connected === cleaned.connected &&
+      prev.last === cleaned.last &&
+      prev.error === cleaned.error &&
+      prev.events.length === cleaned.events.length &&
+      prev.pushActive === cleaned.pushActive &&
+      prev.subscribed === cleaned.subscribed
         ? prev
-        : f,
+        : cleaned,
     )
-    if (
-      feed.connected !== f.connected ||
-      feed.last !== f.last ||
-      feed.error !== f.error ||
-      feed.pushActive !== f.pushActive ||
-      feed.subscribed !== f.subscribed
-    )
-      set('feed', f).catch(() => toast('IndexedDB'))
-    status(f.error ? 'Ошибка Moodle|Moodle error|Moodle қатесі' : 'Сохранено|Saved|Сақталды')
+    set('feed', cleaned).catch(() => toast('IndexedDB'))
+    status(cleaned.error ? 'Ошибка Moodle|Moodle error|Moodle қатесі' : 'Сохранено|Saved|Сақталды')
   }
   async function remote(p: string, b?: unknown) {
     if (paused && p === 'unsubscribe') return
@@ -243,9 +240,25 @@ export function Provider({ children }: { children: ReactNode }) {
   useEffect(() => {
     Promise.all([get<State>('data'), get<Feed>('feed'), get<boolean>('paused')])
       .then(([v, f, b]) => {
-        ref.current = v || initial
+        let nextState = v || initial
+        if (v) {
+          const tasks = v.tasks.filter((x) => x.source === 'personal' || !isAttendance(x))
+          if (tasks.length !== v.tasks.length) {
+            nextState = { ...v, tasks }
+            set('data', nextState).catch(() => {})
+          }
+        }
+        let nextFeed = f || emptyFeed
+        if (f) {
+          const events = f.events.filter((x) => !isAttendance(x))
+          if (events.length !== f.events.length) {
+            nextFeed = { ...f, events }
+            set('feed', nextFeed).catch(() => {})
+          }
+        }
+        ref.current = nextState
         change(ref.current)
-        setFeed(f || emptyFeed)
+        setFeed(nextFeed)
         pause(!!b)
         loaded(true)
       })
