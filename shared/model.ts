@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import seed from './se-2628.json'
+import { findGroupTemplate } from './templates'
 
 // https://astanait.edu.kz/en/bachelor
 export const programs = [
@@ -177,16 +177,17 @@ export const initial: State = {
   theme: 'system',
   prefs: { ...defaults, minutes: 5 },
 }
-export function template(group: string, from: string, until: string): Lesson[] {
+export function template(group: string, from: string, until = '2099-12-31'): Lesson[] {
+  const entry = findGroupTemplate(group)
   if (
-    normalize(group) !== 'SE-2628' ||
+    !entry ||
     !day.safeParse(from).success ||
     !day.safeParse(until).success ||
     until < from
   )
     return []
-  const subjects = [...new Set(seed.map((x) => x.subject))]
-  return seed
+  const subjects = [...new Set(entry.classes.map((x) => x.subject))]
+  return entry.classes
     .map((x) => ({
       ...x,
       id: id(),
@@ -194,7 +195,7 @@ export function template(group: string, from: string, until: string): Lesson[] {
       skip: [],
       date: shift(from, (x.day - weekday(from) + 7) % 7),
       until,
-      color: colors[subjects.indexOf(x.subject)],
+      color: colors[subjects.indexOf(x.subject) % colors.length],
     }))
     .filter((x) => x.date <= until)
     .map((x) => lessonSchema.parse(x))

@@ -1,3 +1,4 @@
+import { DateField, TimeField } from './Fields'
 import { MotionRows } from './MotionRows'
 import { useState, useMemo } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -271,11 +272,11 @@ export function Editor({
         <div className="cols">
           <label>
             {t('Дата|Date|Күні')}
-            <input
+            <DateField
+              label={t('Дата|Date|Күні')}
               required
-              type="date"
               value={l.date}
-              onChange={(e) => set({ ...l, date: e.target.value })}
+              onChange={(date) => set({ ...l, date })}
             />
           </label>
           <label>
@@ -290,17 +291,15 @@ export function Editor({
           </label>
         </div>
         <div className="cols">
-          {(['start', 'end'] as const).map((k) => (
-            <label key={k}>
-              {t(k === 'start' ? 'Начало|Starts|Басы' : 'Конец|Ends|Соңы')}
-              <input
-                type="time"
-                required
-                value={l[k]}
-                onChange={(e) => set({ ...l, [k]: e.target.value })}
-              />
-            </label>
-          ))}
+          {(['start', 'end'] as const).map((k) => {
+            const label = t(k === 'start' ? 'Начало|Starts|Басы' : 'Конец|Ends|Соңы')
+            return (
+              <label key={k}>
+                {label}
+                <TimeField label={label} value={l[k]} onChange={(v) => set({ ...l, [k]: v })} />
+              </label>
+            )
+          })}
         </div>
         {!one && (
           <label className="toggle">
@@ -318,12 +317,12 @@ export function Editor({
         {repeat && (
           <label>
             {t('Повторять до|Repeat until|Қайталану соңы')}
-            <input
-              type="date"
+            <DateField
+              label={t('Повторять до|Repeat until|Қайталану соңы')}
               min={l.date}
               value={l.until}
               required
-              onChange={(e) => set({ ...l, until: e.target.value })}
+              onChange={(until) => set({ ...l, until })}
             />
           </label>
         )}
@@ -382,7 +381,9 @@ function Detail({ p, close }: { p: Pair; close: (date?: string) => void }) {
       {p.date !== p.until && (
         <>
           <p>
-            {fmt(p.date)} – {fmt(p.until)}
+            {p.until >= '2099-01-01'
+              ? `${fmt(p.date)} · ${t('каждую неделю|weekly|апта сайын')}`
+              : `${fmt(p.date)} – ${fmt(p.until)}`}
           </p>
           <div className="segments">
             <button className={one ? 'active' : ''} onClick={() => only(true)}>

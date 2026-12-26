@@ -1,4 +1,5 @@
 import { Choice } from './Choice'
+import { DateField } from './Fields'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -16,7 +17,8 @@ import {
   Bell,
   School,
 } from 'lucide-react'
-import { programs, normalize, profileSchema, template, today, type Profile } from '../shared/model'
+import { programs, normalize, profileSchema, template, today, monday, type Profile } from '../shared/model'
+import { findGroupTemplate } from '../shared/templates'
 import { useHub, Sheet, Row, SearchBox, saveLabel, invalid, base } from './core'
 import { Import, Editor } from './schedule'
 import { Moodle, Notifications } from './settings'
@@ -163,13 +165,15 @@ export function ProfileForm({
 }
 export function Template({ group, done }: { group: string; done: () => void }) {
   const { s, save, t, toast } = useHub()
+  const entry = findGroupTemplate(group)
   const [from, start] = useState(today()),
     [end, until] = useState('')
+  if (!entry) return null
   return (
     <form
       onSubmit={async (e) => {
         e.preventDefault()
-        const lessons = template(group, from, end)
+        const lessons = template(group, from, end || '2099-12-31')
         if (!lessons.length) return toast(t(invalid))
         if (
           s.lessons.length &&
@@ -182,41 +186,45 @@ export function Template({ group, done }: { group: string; done: () => void }) {
       <div className="info">
         <CalendarDays />
         <div>
-          <b>SE-2628 · Software Engineering</b>
-          <p>{t('1 курс · 22 пары в неделю|Year 1 · 22 classes per week|1-курс · аптасына 22 сабақ')}</p>
+          <b>
+            {entry.group} · {entry.program}
+          </b>
+          <p>
+            {entry.year} {t('курс|year|курс')} · {entry.classes.length}{' '}
+            {t('пары в неделю|classes per week|сабақ аптасына')}
+          </p>
         </div>
       </div>
       <p>
         {t(
-          'Без физкультуры и языков. Подтвердите период действия.|PE and languages excluded. Confirm the dates.|Дене шынықтыру мен тілдер кірмейді. Мерзімді растаңыз.',
+          'Без физкультуры и языков. Укажите период действия или оставьте конец пустым.|PE and languages excluded. Set dates or leave end empty.|Дене шынықтыру мен тілдер кірмейді. Мерзімді көрсетіңіз немесе соңын бос қалдырыңыз.',
         )}
       </p>
       <div className="cols">
         <label>
           {t('Начало|From|Басы')}
-          <input
-            type="date"
+          <DateField
+            label={t('Начало|From|Басы')}
             required
             min="1970-01-01"
             max="2099-12-31"
             value={from}
-            onChange={(e) => start(e.target.value)}
+            onChange={start}
           />
         </label>
         <label>
           {t('Конец|Until|Соңы')}
-          <input
-            type="date"
+          <DateField
+            label={t('Конец|Until|Соңы')}
             min={from}
             max="2099-12-31"
-            required
             value={end}
-            onChange={(e) => until(e.target.value)}
+            onChange={until}
           />
         </label>
       </div>
       <button className="primary">
-        {t('Подтвердить и загрузить|Confirm and load|Растау және жүктеу')}
+        {t('Сохранить период|Save dates|Мерзімді сақтау')}
       </button>
     </form>
   )
@@ -225,7 +233,8 @@ export function Welcome() {
   const { s, save, t } = useHub()
   const [step, go] = useState(0),
     [profile, choose] = useState<Profile | null>(s.draft ?? null),
-    [modal, open] = useState('')
+    [modal, open] = useState(''),
+    [autoLoaded, setAutoLoaded] = useState<{ group: string; count: number } | null>(null)
   function finish() {
     save({ profile, draft: undefined })
   }
@@ -267,10 +276,19 @@ export function Welcome() {
               first
               draft={profile}
               done={async (p) => {
-                if (!(await save({ draft: p })))
+                const matched = findGroupTemplate(p.group)
+                const shouldLoad = !!matched && s.lessons.length === 0
+                const lessons = shouldLoad ? template(p.group, monday(today())) : undefined
+                if (!(await save({ draft: p, ...(lessons?.length ? { lessons } : {}) })))
                   return
                 choose(p)
-                go(1)
+                if (lessons?.length && matched) {
+                  setAutoLoaded({ group: matched.group, count: lessons.length })
+                  go(2)
+                } else {
+                  setAutoLoaded(null)
+                  go(1)
+                }
               }}
             />
           ) : step === 1 ? (
@@ -296,6 +314,22 @@ export function Welcome() {
             </>
           ) : (
             <>
+              {autoLoaded && (
+                <div className="info">
+                  <CalendarDays />
+                  <div>
+                    <b>
+                      {autoLoaded.group} · {autoLoaded.count}{' '}
+                      {t('пар загружено|classes loaded|сабақ жүктелді')}
+                    </b>
+                    <p>
+                      {t(
+                        'Период можно изменить в Настройках → Расписание.|Dates can be changed in Settings → Schedule.|Мерзімді Баптаулар → Кесте бөлімінде өзгертуге болады.',
+                      )}
+                    </p>
+                  </div>
+                </div>
+              )}
               <div className="group">
                 <Row
                   icon={School}

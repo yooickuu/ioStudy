@@ -18,6 +18,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { exportSchedule, initial, local, stateSchema, taskSchema } from '../shared/model'
+import { findGroupTemplate } from '../shared/templates'
 import { useHub, Sheet, Row, erase, download, localOnly, base } from './core'
 import { ProfileForm, Template, languages } from './profile'
 import { Import, scheduleLabel, importLabel } from './schedule'
@@ -163,17 +164,19 @@ export function Settings() {
                   action={() => download('schedule.json', exportSchedule(s.lessons), share)}
                 />
               ))}
-              {s.profile?.group === 'SE-2628' && (
+              {s.profile && findGroupTemplate(s.profile.group) && (
                 <Row
                   icon={RefreshCw}
-                  label={t('Шаблон SE-2628|SE-2628 template|SE-2628 үлгісі')}
+                  label={
+                    t('Шаблон|Template|Үлгі') + ' ' + findGroupTemplate(s.profile.group)!.group
+                  }
                   action={() => set('seed')}
                 />
               )}
             </div>
           </Sheet>
         ) : panel === 'seed' ? (
-          <Sheet title="SE-2628" close={() => set('')}>
+          <Sheet title={findGroupTemplate(s.profile!.group)?.group || s.profile!.group} close={() => set('')}>
             <Template
               group={s.profile!.group}
               done={() => {

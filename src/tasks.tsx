@@ -1,3 +1,4 @@
+import { DateField, TimeField } from './Fields'
 import { MotionRows } from './MotionRows'
 import { useState, useMemo } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -145,15 +146,25 @@ function TaskForm({ item, close }: { item?: Task; close: () => void }) {
           />
           <Suggestions field="subject" />
         </label>
-        <label>
-          {t('Дедлайн|Due|Мерзім')} · Asia/Almaty
-          <input
-            type="datetime-local"
-            required
-            value={x.due}
-            onChange={(e) => set({ ...x, due: e.target.value })}
-          />
-        </label>
+        <div className="cols">
+          <label>
+            {t('Дата|Date|Күні')}
+            <DateField
+              label={t('Дата|Date|Күні')}
+              required
+              value={x.due.slice(0, 10)}
+              onChange={(date) => set({ ...x, due: `${date}T${x.due.slice(11, 16) || '23:59'}` })}
+            />
+          </label>
+          <label>
+            {t('Время|Time|Уақыты')} · 24h
+            <TimeField
+              label={t('Время|Time|Уақыты')}
+              value={x.due.slice(11, 16) || '23:59'}
+              onChange={(time) => set({ ...x, due: `${x.due.slice(0, 10)}T${time}` })}
+            />
+          </label>
+        </div>
         <label>
           {t('Приоритет|Priority|Басымдық')}
           <select value={x.priority} onChange={(e) => set({ ...x, priority: +e.target.value })}>

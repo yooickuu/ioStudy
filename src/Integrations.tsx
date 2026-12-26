@@ -86,9 +86,16 @@ export function Moodle({ close }: { close: () => void }) {
               <p>
                 {t('События|Events|Оқиғалар')} · {feed.events.length}
               </p>
-              <p>
-                {t('Обновлено|Updated|Жаңартылды')} · {local(feed.last).replace('T', ' ')}
-              </p>
+              {feed.last > 0 && (
+                <p>
+                  {t(
+                    feed.error
+                      ? 'Последняя синхронизация|Last sync|Соңғы синхрондау'
+                      : 'Обновлено|Updated|Жаңартылды',
+                  )}{' '}
+                  · {local(feed.last).replace('T', ' ')}
+                </p>
+              )}
             </div>
           </div>
           <button className="primary" disabled={busy} onClick={() => call('refresh')}>

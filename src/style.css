@@ -322,12 +322,78 @@ textarea {
   width: 16px;
 }
 .cols {
-  gap: 12px;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
 }
 .cols > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.date-field {
+  position: relative;
+  gap: 7px;
+  overflow: hidden;
+  padding-inline: 10px;
+}
+.date-field .date-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.date-field input[type='date'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.time-field {
+  gap: 3px;
+  padding-inline: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.time-field select {
+  width: auto;
   flex: 1;
   min-width: 0;
+  padding: 0;
+  margin: 0;
+  text-align: center;
+  text-align-last: center;
+  background: transparent;
+  border: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.time-field .time-sep {
+  flex: none;
+  width: auto;
+  font-weight: 600;
+  color: var(--sub);
+  text-align: center;
+}
+form label > select {
+  appearance: auto;
+  box-sizing: border-box;
+}
+.field,
+form label > input:not([type='checkbox']),
+form label > select,
+textarea {
+  box-sizing: border-box;
+  max-width: 100%;
 }
 .search {
   margin: 0;
@@ -820,13 +886,20 @@ dialog {
   margin: auto auto 0;
   border-radius: 24px 24px 0 0;
   overscroll-behavior: contain;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
 }
 dialog::backdrop {
   background: #08193164;
 }
 .sheet {
-  padding: 0 19px calc(24px + env(safe-area-inset-bottom));
-  gap: 15px;
+  padding: 0 16px calc(32px + env(safe-area-inset-bottom));
+  gap: 14px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
 }
 .sheet header {
   position: sticky;
@@ -1421,8 +1494,12 @@ input::placeholder {
   .sheet .cols {
     gap: 8px;
   }
-  form label > input:is([type='time'], [type='date']) {
-    padding-inline: 7px;
+  .date-field,
+  .time-field {
+    padding-inline: 8px;
+  }
+  .date-field .date-text {
+    font-size: 14px;
   }
   .strip button:has(svg) {
     flex: 0.73;

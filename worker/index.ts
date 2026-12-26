@@ -23,19 +23,40 @@ const allowedEndpoint=(s:string)=> {
  const u=new URL(s)
  return u.protocol==='https:' && !u.port && !u.username && !u.password && /^(?:fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)?push\.apple\.com|(?:[a-z0-9-]+\.)?notify\.windows\.com)$/.test(u.hostname)
 }
+const moodleHeaders = {
+  Accept: 'text/calendar, */*;q=0.8',
+  'User-Agent': 'ioStudy/1.0 (+https://iostudy.bakdaulet-yer.workers.dev)',
+}
+class MoodleError extends Error {
+  constructor(
+    code: string,
+    readonly meta: { status?: number; contentType?: string; byteLength?: number; cause?: string } = {},
+  ) {
+    super(code)
+  }
+}
 async function download(value:string) {
  let url=calendarUrl(value)
  for(let i=0;i<3;i++) {
- const r=await fetch(url,{redirect:'manual',headers:{Accept:'text/calendar'},signal:AbortSignal.timeout(9000)})
- if(r.status>=300 && r.status<400) { await r.body?.cancel(); url=calendarUrl(new URL(r.headers.get('location')||'',url).href); continue }
- if(!r.ok) {await r.body?.cancel();throw Error([401,403].includes(r.status)?'access':'upstream')}
- const reader=r.body!.getReader(); let size=0, text=''; const decoder=new TextDecoder()
- for(;;) {const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>2000000){await reader.cancel();throw Error('size')}text+=decoder.decode(value,{stream:true})}
- text+=decoder.decode()
- if(/^\s*</.test(text))throw Error('login')
- try{return (await calendar(text,'moodle')).tasks}catch{throw Error('format')}
+ let r:Response
+ try {
+ r=await fetch(url.href,{redirect:'manual',headers:moodleHeaders,signal:AbortSignal.timeout(9000)})
+ } catch(err) {
+ const name=err instanceof Error?err.name:'FetchError'
+ throw new MoodleError(name==='TimeoutError'?'timeout':'upstream',{cause:name})
  }
- throw Error('access')
+ if(r.status>=300 && r.status<400) { await r.body?.cancel(); url=calendarUrl(new URL(r.headers.get('location')||'',url).href); continue }
+ const contentType=(r.headers.get('content-type')||'').split(';')[0].trim().slice(0,80)
+ if(!r.ok) {await r.body?.cancel();throw new MoodleError([401,403].includes(r.status)?'access':'upstream',{status:r.status,contentType})}
+ const reader=r.body!.getReader(); let size=0, text=''; const decoder=new TextDecoder()
+ for(;;) {const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>2000000){await reader.cancel();throw new MoodleError('size',{status:r.status,contentType,byteLength:size})}text+=decoder.decode(value,{stream:true})}
+ text+=decoder.decode()
+ const trimmed=text.trim()
+ if(/invalid authentication/i.test(trimmed))throw new MoodleError('access',{status:r.status,contentType,byteLength:size})
+ if(/^\s*</.test(trimmed))throw new MoodleError('login',{status:r.status,contentType,byteLength:size})
+ try{return (await calendar(text,'moodle')).tasks}catch(err){throw new MoodleError('format',{status:r.status,contentType,byteLength:size,cause:err instanceof Error?err.message:'ICS'})}
+ }
+ throw new MoodleError('access',{cause:'redirects'})
 }
 type RecordData = { state: State; feed: Feed; url?:string; subscription?:string; refresh:number; expires:number; pushFrom:number; jobs:Job[]; sent:Record<string,number> }
 export class UserData extends DurableObject<Env> {
@@ -83,7 +104,9 @@ export class UserData extends DurableObject<Env> {
  return json({...d.feed,pushActive:!!d.subscription&&d.state.prefs.enabled,subscribed:!!d.subscription})
  }catch(e){
  const code=e instanceof Error?e.message:'upstream'
- return json({code:['url','login','access','format','size','upstream','timeout'].includes(code)?code:'upstream'},502)
+ const safe=['url','login','access','format','size','upstream','timeout'].includes(code)?code:'upstream'
+ if(path.startsWith('/api/moodle/')) console.warn('moodle_sync_error',JSON.stringify({op:path.slice(12),code:safe,...(e instanceof MoodleError?e.meta:{cause:e instanceof Error?e.name:'Error'})}))
+ return json({code:safe},502)
  }
  })
  }
@@ -114,7 +137,10 @@ export class UserData extends DurableObject<Env> {
  if(d.expires<Date.now()){await this.ctx.storage.deleteAll();return}
  const old=structuredClone(d)
  if(d.url && d.refresh<=Date.now()) {
- try{await this.refresh(d,unseal(d.url,this.env.DATA_KEY))}catch{d.feed.error=true;d.refresh=Date.now()+900000}
+ try{await this.refresh(d,unseal(d.url,this.env.DATA_KEY))}catch(e){
+ console.warn('moodle_sync_error',JSON.stringify({op:'alarm',code:e instanceof MoodleError?e.message:'upstream',...(e instanceof MoodleError?e.meta:{cause:e instanceof Error?e.name:'Error'})}))
+ d.feed.error=true;d.refresh=Date.now()+900000
+ }
  }
  this.schedule(d,old.feed.last!==d.feed.last?old:undefined)
  await this.ctx.storage.put('data',d)

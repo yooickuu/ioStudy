@@ -1,0 +1,47 @@
+import se2628 from '../se-2628.json'
+
+export type TemplateClass = {
+  day: number
+  start: string
+  end: string
+  subject: string
+  kind: string
+  room: string
+  online: boolean
+  teacher: string
+}
+
+export type GroupTemplate = {
+  group: string
+  program: string
+  year: number
+  classes: TemplateClass[]
+}
+
+/**
+ * Add new group schedules here: drop a structured JSON file into shared/templates/
+ * and register one entry below. Keys are matched ignoring case, spaces, and dashes.
+ */
+const registry: GroupTemplate[] = [
+  {
+    group: 'SE-2628',
+    program: 'Software Engineering',
+    year: 1,
+    classes: se2628 as TemplateClass[],
+  },
+]
+
+const compact = (value: string) =>
+  value
+    .toUpperCase()
+    .replace(/[\s\-–—‑_]+/g, '')
+
+const byKey = new Map(registry.map((item) => [compact(item.group), item]))
+
+export function findGroupTemplate(group: string): GroupTemplate | undefined {
+  return byKey.get(compact(group))
+}
+
+export function hasGroupTemplate(group: string): boolean {
+  return byKey.has(compact(group))
+}
