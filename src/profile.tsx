@@ -18,7 +18,11 @@ import {
   School,
 } from 'lucide-react'
 import { programs, normalize, profileSchema, template, today, monday, type Profile } from '../shared/model'
-import { findGroupTemplate } from '../shared/templates'
+import {
+  canonicalGroup,
+  filterGroupTemplates,
+  findGroupTemplate,
+} from '../shared/templates'
 import { useHub, Sheet, Row, SearchBox, saveLabel, invalid, base } from './core'
 import { Import, Editor } from './schedule'
 import { Moodle, Notifications } from './settings'
@@ -60,14 +64,22 @@ export function ProfileForm({
 }) {
   const { s, t, toast } = useHub(),
     [p, set] = useState(draft || s.profile || { name: '', program: '', year: 1, group: '' }),
-    [search, query] = useState<string | null>(null)
+    [search, query] = useState<string | null>(null),
+    [groupOpen, setGroupOpen] = useState(false)
   const program = t('Образовательная программа|Degree program|Білім беру бағдарламасы')
+  const matchedTemplate = p.group.trim() ? findGroupTemplate(p.group) : undefined
+  const groupMatches = filterGroupTemplates(p.group)
+  const countLabel = (n: number) =>
+    `${n} ${t('пар|classes|сабақ')}`
   return (
     <>
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          const r = profileSchema.safeParse(p)
+          const r = profileSchema.safeParse({
+            ...p,
+            group: canonicalGroup(p.group) || normalize(p.group),
+          })
           if (!r.success)
             return r.error.issues.some((x) => x.path.includes('program')) ? query('') : toast(t(invalid))
           done(r.data)
@@ -111,21 +123,68 @@ export function ProfileForm({
               <ChevronDown />
             </span>
           </label>
-          <label>
+          <label className="group-picker">
             {t('Группа|Group|Топ')}
             <span className="field">
               <UsersRound />
               <input
                 required
                 maxLength={40}
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
                 placeholder="SE-2628"
+                role="combobox"
+                aria-expanded={groupOpen && groupMatches.length > 0}
+                aria-autocomplete="list"
+                aria-controls="group-suggestions"
                 value={p.group}
-                onChange={(e) => set({ ...p, group: e.target.value })}
-                onBlur={() => set({ ...p, group: normalize(p.group) })}
+                onFocus={() => setGroupOpen(true)}
+                onBlur={() => {
+                  const next = canonicalGroup(p.group) || normalize(p.group)
+                  if (next !== p.group) set({ ...p, group: next })
+                  setTimeout(() => setGroupOpen(false), 120)
+                }}
+                onChange={(e) => {
+                  set({ ...p, group: e.target.value })
+                  setGroupOpen(true)
+                }}
               />
             </span>
+            {groupOpen && groupMatches.length > 0 && (
+              <div id="group-suggestions" role="listbox" className="group-suggestions">
+                {groupMatches.map((item) => {
+                  const active = matchedTemplate?.group === item.group
+                  return (
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      key={item.group}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        set({ ...p, group: item.group })
+                        setGroupOpen(false)
+                      }}
+                    >
+                      <b>{item.group}</b>
+                      <small>{countLabel(item.classes.length)}</small>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
           </label>
         </div>
+        {p.group.trim() && (
+          <p className={matchedTemplate ? 'group-hint found' : 'group-hint'} role="status">
+            {matchedTemplate
+              ? `${matchedTemplate.group} · ${countLabel(matchedTemplate.classes.length)} (${t('шаблон готов|template ready|үлгі дайын')})`
+              : t(
+                  'Шаблона пока нет — расписание можно добавить вручную или импортировать|No template yet — add or import schedule later|Әзірге үлгі жоқ — кестені кейін қосуға болады',
+                )}
+          </p>
+        )}
         <button className="primary">
           {first ? (
             <>

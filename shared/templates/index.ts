@@ -45,3 +45,17 @@ export function findGroupTemplate(group: string): GroupTemplate | undefined {
 export function hasGroupTemplate(group: string): boolean {
   return byKey.has(compact(group))
 }
+
+export function listGroupTemplates(): GroupTemplate[] {
+  return registry
+}
+
+export function canonicalGroup(group: string): string | undefined {
+  return byKey.get(compact(group))?.group
+}
+
+export function filterGroupTemplates(query: string): GroupTemplate[] {
+  const q = compact(query)
+  if (!q) return registry
+  return registry.filter((item) => compact(item.group).includes(q))
+}

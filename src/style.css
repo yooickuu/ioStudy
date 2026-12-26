@@ -331,6 +331,59 @@ textarea {
   min-width: 0;
   max-width: 100%;
 }
+.group-picker {
+  position: relative;
+}
+.group-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 12;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: 0 8px 24px #08193118;
+  overflow: hidden;
+  max-height: 180px;
+  overflow-y: auto;
+  animation: content-in 150ms var(--ease);
+}
+.group-suggestions button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 12px;
+  font-size: 14px;
+  text-align: left;
+  color: var(--ink);
+  min-height: 44px;
+}
+.group-suggestions button + button {
+  border-top: 1px solid var(--line);
+}
+.group-suggestions button[aria-selected='true'],
+.group-suggestions button:active {
+  background: var(--wash);
+  color: var(--blue);
+}
+.group-suggestions small {
+  color: var(--sub);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.group-hint {
+  font-size: 13px;
+  color: var(--sub);
+  margin: -10px 0 0;
+  line-height: 1.35;
+}
+.group-hint.found {
+  color: var(--blue);
+  font-weight: 500;
+}
 .date-field {
   position: relative;
   gap: 7px;
