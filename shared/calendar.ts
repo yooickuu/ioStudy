@@ -71,7 +71,8 @@ export async function calendar(text: string, source: 'ics' | 'moodle' | 'schedul
     }
   const tasks = new Map<string, Task>(),
     lessons: Lesson[] = []
-  let count = 0
+  let count = 0,
+    raw = 0
   for (const c of latest.values()) {
     if (c.hasProperty('recurrence-id')) continue
     const event = new ICAL.Event(c, {
@@ -85,16 +86,17 @@ export async function calendar(text: string, source: 'ics' | 'moodle' | 'schedul
     for (let i = 0; i < 500; i++) {
       const occurrence = recurring ? it.next() : event.startDate
       if (!occurrence) break
-      if (++count > 1800) throw Error('limit')
+      if (++raw > 10000) throw Error('limit')
       const { item, startDate, endDate } = recurring
         ? event.getOccurrenceDetails(occurrence)
         : { item: event, startDate: event.startDate, endDate: event.endDate }
       if (item.component.getFirstPropertyValue('status') !== 'CANCELLED') {
-        const start = stamp(startDate, tz),
-          end = stamp(endDate, tz)
         const title = clean(item.summary).slice(0, 180) || (source === 'moodle' ? 'Moodle' : 'ICS')
         const link = linkOf(item)
         if (source === 'schedule') {
+          if (++count > 1800) throw Error('limit')
+          const start = stamp(startDate, tz),
+            end = stamp(endDate, tz)
           if (startDate.isDate || end.slice(0, 10) !== start.slice(0, 10)) throw Error('duration')
           lessons.push(
             lessonSchema.parse({
@@ -119,10 +121,16 @@ export async function calendar(text: string, source: 'ics' | 'moodle' | 'schedul
             value('x-moodle-eventtype') ||
             value('categories') ||
             (/\/mod\/assign\//.test(link) ? 'Assignment' : '')
+          if (isAttendance({ source, title, kind, link })) {
+            if (!recurring) break
+            continue
+          }
+          if (++count > 1800) throw Error('limit')
+          const start = stamp(startDate, tz),
+            end = stamp(endDate, tz)
           const subject =
             value('x-moodle-course') || value('x-course-name') || value('x-moodle-course-name')
           const key = 'event_' + (await uid(item.uid + (recurring ? '@' + occurrence.toString() : '')))
-          if (isAttendance({ source, title, kind, link })) continue
           const due = startDate.isDate ? shift(end.slice(0, 10), -1) + 'T23:59' : start
           tasks.set(
             key,

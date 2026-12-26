@@ -54,7 +54,7 @@ async function download(value:string) {
  const trimmed=text.trim()
  if(/invalid authentication/i.test(trimmed))throw new MoodleError('access',{status:r.status,contentType,byteLength:size})
  if(/^\s*</.test(trimmed))throw new MoodleError('login',{status:r.status,contentType,byteLength:size})
- try{return (await calendar(text,'moodle')).tasks}catch(err){throw new MoodleError('format',{status:r.status,contentType,byteLength:size,cause:err instanceof Error?err.message:'ICS'})}
+ try{return (await calendar(text,'moodle')).tasks}catch(err){const cause=err instanceof Error?err.message:'ICS';throw new MoodleError(cause==='limit'?'size':'format',{status:r.status,contentType,byteLength:size,cause})}
  }
  throw new MoodleError('access',{cause:'redirects'})
 }
@@ -134,8 +134,9 @@ export class UserData extends DurableObject<Env> {
  }catch(e){
  const code=e instanceof Error?e.message:'upstream'
  const safe=['url','login','access','format','size','upstream','timeout'].includes(code)?code:'upstream'
- if(path.startsWith('/api/moodle/')) console.warn('moodle_sync_error',JSON.stringify({op:path.slice(12),code:safe,...(e instanceof MoodleError?e.meta:{cause:e instanceof Error?e.name:'Error'})}))
- return json({code:safe},502)
+ const diag=JSON.stringify({op:path.slice(12),code:safe,...(e instanceof MoodleError?e.meta:{cause:e instanceof Error?e.name:'Error'})})
+ if(path.startsWith('/api/moodle/')) console.warn('moodle_sync_error',diag)
+ return new Response(JSON.stringify({code:safe}),{status:502,headers:{'Content-Type':'application/json','Cache-Control':'no-store',...(path.startsWith('/api/moodle/')?{'X-Moodle-Diag':diag}:{})}})
  }
  })
  }
@@ -216,6 +217,8 @@ export default {
  const stub=env.USERS.get(env.USERS.idFromName(hash(token!)))
  const response=await stub.fetch(request)
  const out=new Response(response.body,response)
+ const diag=out.headers.get('X-Moodle-Diag')
+ if(diag){console.warn('moodle_sync_error',diag);out.headers.delete('X-Moodle-Diag')}
  if(created)out.headers.set('Set-Cookie','__Host-iostudy='+token+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=31536000')
  if(url.pathname==='/api/delete')out.headers.set('Set-Cookie','__Host-iostudy=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0')
  return out

@@ -55,4 +55,31 @@ describe('Attendance filtering', () => {
     expect(tasks).toHaveLength(1)
     expect(tasks[0].title).toBe('Lab 3 submission')
   })
+
+  it('does not hit the 1800 event limit because of filtered attendance events', async () => {
+    const events = Array.from({ length: 1900 }, (_, i) =>
+      [
+        'BEGIN:VEVENT',
+        `UID:att-${i}`,
+        'DTSTART:20261228T050000Z',
+        'SUMMARY:Attendance',
+        'URL:https://lms.astanait.edu.kz/mod/attendance/view.php?id=1',
+        'END:VEVENT',
+      ].join('\r\n'),
+    )
+    events.push(
+      [
+        'BEGIN:VEVENT',
+        'UID:assign-real',
+        'DTSTART:20261229T180000Z',
+        'SUMMARY:Real Assignment',
+        'URL:https://lms.astanait.edu.kz/mod/assign/view.php?id=2',
+        'END:VEVENT',
+      ].join('\r\n'),
+    )
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', ...events, 'END:VCALENDAR'].join('\r\n')
+    const { tasks } = await calendar(ics, 'moodle')
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0].title).toBe('Real Assignment')
+  })
 })

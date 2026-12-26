@@ -37,20 +37,26 @@ export const today = (ms = Date.now()) => local(ms).slice(0, 10)
 export function epoch(s: string, tz = zone) {
   const utc = Date.parse(s.slice(0, 16) + ':00Z')
   if (!Number.isFinite(utc)) throw Error('date')
-  const wall =
-    tz === zone
-      ? local(utc)
-      : new Intl.DateTimeFormat('sv-SE', {
-          timeZone: tz,
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-          hourCycle: 'h23',
-        })
-          .format(utc)
-          .replace(' ', 'T')
+  let wall: string
+  if (tz === zone) {
+    wall = local(utc)
+  } else {
+    try {
+      wall = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: tz,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      })
+        .format(utc)
+        .replace(' ', 'T')
+    } catch {
+      wall = local(utc)
+    }
+  }
   return utc * 2 - Date.parse(wall + ':00Z')
 }
 export const shift = (d: string, n: number) =>
