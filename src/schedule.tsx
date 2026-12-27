@@ -1,5 +1,6 @@
 import { DateField, TimeField } from './Fields'
 import { MotionRows } from './MotionRows'
+import { ScheduleOptions } from './ScheduleOptions'
 import { useState, useMemo } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -40,7 +41,6 @@ import {
   useHub,
   Sheet,
   Empty,
-  Row,
   readFile,
   saveLabel,
   addLabel,
@@ -395,18 +395,19 @@ function Detail({ p, close }: { p: Pair; close: (date?: string) => void }) {
           </div>
         </>
       )}
-      <div className="group">
-        <Row
-          icon={Pencil}
-          label={t('Изменить или перенести|Edit or move|Өзгерту немесе ауыстыру')}
-          action={() => select('edit')}
-        />
-        <Row icon={Copy} label={t('Дублировать|Duplicate|Көшірме')} action={() => select('copy')} />
-        <Row
-          danger
-          icon={Trash2}
-          label={t(delLabel)}
-          action={async () => {
+      <div className="pair-actions">
+        <button type="button" onClick={() => select('edit')}>
+          <Pencil size={18} />
+          <span>{t('Редактировать|Edit|Өзгерту')}</span>
+        </button>
+        <button type="button" onClick={() => select('copy')}>
+          <Copy size={18} />
+          <span>{t('Дублировать|Duplicate|Көшірме')}</span>
+        </button>
+        <button
+          type="button"
+          className="danger"
+          onClick={async () => {
             if (
               confirm(
                 t(delLabel) +
@@ -418,7 +419,10 @@ function Detail({ p, close }: { p: Pair; close: (date?: string) => void }) {
               if (await save({ lessons: remove(s.lessons, p, one) })) close()
             }
           }}
-        />
+        >
+          <Trash2 size={18} />
+          <span>{t(delLabel)}</span>
+        </button>
       </div>
     </Sheet>
   )
@@ -469,7 +473,8 @@ export function Schedule() {
     { id, on } = useParams(),
     nav = useNavigate(),
     [params, set] = useSearchParams()
-  const [add, open] = useState(false)
+  const [add, open] = useState(false),
+    [options, setOptions] = useState(false)
   const candidate = on || params.get('date') || '',
     d = validDay.safeParse(candidate).success ? candidate : today(),
     week = params.has('week'),
@@ -482,9 +487,14 @@ export function Schedule() {
       <header>
         <h1>{t(scheduleLabel)}</h1>
         <div className="tools">
-          <Link className="circle" to="/settings/schedule" aria-label="Options">
+          <button
+            type="button"
+            className="circle"
+            onClick={() => setOptions(true)}
+            aria-label={t('Настройки расписания|Schedule settings|Кесте баптаулары')}
+          >
             <Settings2 size={20} />
-          </Link>
+          </button>
           <button aria-label={t(addLabel)} className="circle blue" onClick={() => open(true)}>
             <Plus />
           </button>
@@ -556,6 +566,7 @@ export function Schedule() {
           )
         })}
       </div>
+      {options && <ScheduleOptions close={() => setOptions(false)} showManage={false} />}
       {add && (
         <Editor
           date={d}

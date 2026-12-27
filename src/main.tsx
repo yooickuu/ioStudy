@@ -46,9 +46,9 @@ function Campus() {
   )
 }
 const tabs = [
-  ['/', House, 'Главная|Home|Басты'],
-  ['/schedule', CalendarDays, scheduleLabel],
   ['/tasks', ListChecks, tasksLabel],
+  ['/schedule', CalendarDays, scheduleLabel],
+  ['/', House, 'Главная|Home|Басты'],
   ['/map', MapIcon, 'Карта|Map|Карта'],
   ['/settings', Gear, 'Настройки|Settings|Баптаулар'],
 ] as const

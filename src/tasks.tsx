@@ -53,46 +53,51 @@ export function TaskList({ items }: { items: Task[] }) {
     <>
       <div className="group taskList">
         <MotionRows>
-          {items.map((x) => (
-            <article key={x.id} className={done(x) ? 'checked' : ''}>
-              <button
-                aria-label={t('Выполнено|Complete|Орындалды')}
-                aria-pressed={done(x)}
-                onClick={() => toggle(x)}
-              >
-                {done(x) ? <Check /> : <Circle />}
-              </button>
-              <Link to={'/tasks/' + x.id}>
-                <b>
-                  {x.priority === 2 && <Flag size={14} className="danger" />} {x.title}
-                </b>
-                <small>
-                  {[
-                    x.subject,
-                    x.source === 'personal' ? null : x.source === 'ics' ? 'ICS' : 'Moodle',
-                    x.kind || (x.source !== 'personal' && t('Событие|Event|Оқиға')),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </small>
-                <footer>
-                  <span>
-                    {now.slice(0, 10) === x.due.slice(0, 10) ? t(todayLabel) : fmt(x.due)} ·{' '}
-                    {x.due.slice(11)}
-                  </span>
-                  {!done(x) && (
-                    <span
-                      className={
-                        minutesLeft(x.due) < 60 ? 'danger' : minutesLeft(x.due) < 1440 ? 'warn' : ''
-                      }
-                    >
-                      {remaining(x.due)}
+          {items.map((x) => {
+            const isDone = done(x)
+            const left = minutesLeft(x.due)
+            const tone = isDone
+              ? 'done'
+              : left < 0
+                ? 'overdue'
+                : left < 1440
+                  ? 'soon'
+                  : left <= 2880
+                    ? 'upcoming'
+                    : 'later'
+            return (
+              <article key={x.id} className={isDone ? 'checked urgency-done' : `urgency-${tone}`}>
+                <button
+                  aria-label={t('Выполнено|Complete|Орындалды')}
+                  aria-pressed={isDone}
+                  onClick={() => toggle(x)}
+                >
+                  {isDone ? <Check /> : <Circle />}
+                </button>
+                <Link to={'/tasks/' + x.id}>
+                  <b>
+                    {x.priority === 2 && <Flag size={14} className="danger" />} {x.title}
+                  </b>
+                  <small>
+                    {[
+                      x.subject,
+                      x.source === 'personal' ? null : x.source === 'ics' ? 'ICS' : 'Moodle',
+                      x.kind || (x.source !== 'personal' && t('Событие|Event|Оқиға')),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                  <footer>
+                    <span>
+                      {now.slice(0, 10) === x.due.slice(0, 10) ? t(todayLabel) : fmt(x.due)} ·{' '}
+                      {x.due.slice(11)}
                     </span>
-                  )}
-                </footer>
-              </Link>
-            </article>
-          ))}
+                    {!isDone && <span className={`time-${tone}`}>{remaining(x.due)}</span>}
+                  </footer>
+                </Link>
+              </article>
+            )
+          })}
         </MotionRows>
       </div>
       {!items.length && (

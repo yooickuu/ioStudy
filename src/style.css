@@ -16,6 +16,8 @@
   --sky: #cde6ff;
   --red: #d03935;
   --orange: #b85a08;
+  --yellow: #a37b00;
+  --green: #2f855a;
   color: var(--ink);
   background: var(--bg);
   -webkit-tap-highlight-color: transparent;
@@ -33,6 +35,8 @@
   --sky: #233d65;
   --red: #ff8781;
   --orange: #ffb86b;
+  --yellow: #d4b14d;
+  --green: #5fb884;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
@@ -900,6 +904,91 @@ h3,
 .taskList article {
   gap: 0;
   align-items: flex-start;
+  border-inline-start: 3px solid var(--line);
+}
+.taskList article.urgency-overdue {
+  border-inline-start-color: var(--red);
+}
+.taskList article.urgency-soon {
+  border-inline-start-color: var(--orange);
+}
+.taskList article.urgency-upcoming {
+  border-inline-start-color: var(--yellow);
+}
+.taskList article.urgency-later {
+  border-inline-start-color: var(--line);
+}
+.taskList article.urgency-done {
+  border-inline-start-color: var(--green);
+}
+.taskList .time-overdue {
+  color: var(--red);
+  font-weight: 550;
+}
+.taskList .time-soon {
+  color: var(--orange);
+  font-weight: 550;
+}
+.taskList .time-upcoming {
+  color: var(--yellow);
+  font-weight: 550;
+}
+.taskList .time-later {
+  color: var(--sub);
+}
+.pair-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.pair-actions button {
+  min-width: 0;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.15;
+  text-align: center;
+}
+.pair-actions button span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.install-card {
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-radius: 14px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.install-card b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+.install-card p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--sub);
+}
+.install-card p svg {
+  display: inline;
+  vertical-align: -2px;
+  color: var(--blue);
 }
 .taskList button {
   padding: 16px 10px 16px 14px;
@@ -1601,10 +1690,6 @@ input::placeholder {
   }
 }
 @media (max-width: 359px) {
-  .app nav a:nth-of-type(2),
-  .app nav a:last-of-type {
-    flex: 1.15;
-  }
   .app nav a {
     letter-spacing: -0.015em;
   }

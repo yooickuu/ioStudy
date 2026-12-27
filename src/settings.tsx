@@ -1,27 +1,30 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   Bell,
   BookOpen,
   CalendarDays,
+  CheckCircle2,
   CloudOff,
   Download,
-  FileUp,
   Globe2,
   Info,
   MonitorSmartphone,
   Moon,
+  MoreVertical,
+  PlusSquare,
   RefreshCw,
   Settings2,
   Share,
+  Smartphone,
   Trash2,
   UserRound,
 } from 'lucide-react'
-import { exportSchedule, initial, local, stateSchema, taskSchema } from '../shared/model'
-import { findGroupTemplate } from '../shared/templates'
+import { initial, local, stateSchema, taskSchema } from '../shared/model'
 import { useHub, Sheet, Row, erase, download, localOnly, base } from './core'
-import { ProfileForm, Template, languages } from './profile'
-import { Import, scheduleLabel, importLabel } from './schedule'
+import { ProfileForm, languages } from './profile'
+import { scheduleLabel } from './schedule'
+import { ScheduleOptions } from './ScheduleOptions'
 import { Choice } from './Choice'
 import { Moodle, Notifications, notify } from './Integrations'
 export { Moodle, Notifications }
@@ -30,13 +33,93 @@ const profile = 'Профиль|Profile|Профиль',
   about = 'О приложении|About|Қолданба туралы',
   storage = 'Данные|Data|Деректер',
   unavailable = 'Сервер недоступен|Server unavailable|Сервер қолжетімсіз'
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
+function isStandalone() {
+  return (
+    matchMedia('(display-mode: standalone)').matches ||
+    Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
+  )
+}
+function InstallSheet({ close, title }: { close: () => void; title: string }) {
+  const { t } = useHub()
+  const [installed, setInstalled] = useState(() => isStandalone())
+  const [deferred, setDeferred] = useState<InstallPromptEvent | null>(null)
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault()
+      setDeferred(e as InstallPromptEvent)
+    }
+    const onInstalled = () => {
+      setInstalled(true)
+      setDeferred(null)
+    }
+    window.addEventListener('beforeinstallprompt', onPrompt)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [])
+  return (
+    <Sheet title={title} close={close}>
+      {installed ? (
+        <div className="info">
+          <CheckCircle2 />
+          <p>{t('Приложение уже установлено.|The app is already installed.|Қолданба орнатылған.')}</p>
+        </div>
+      ) : (
+        <>
+          {deferred && (
+            <button
+              className="primary"
+              onClick={async () => {
+                await deferred.prompt()
+                const { outcome } = await deferred.userChoice
+                if (outcome === 'accepted') setInstalled(true)
+                setDeferred(null)
+              }}
+            >
+              <Download size={18} />
+              {t('Установить|Install|Орнату')}
+            </button>
+          )}
+          <div className="install-card">
+            <b>
+              <Smartphone size={16} /> iPhone
+            </b>
+            <p>
+              Safari → <Share size={14} />{' '}
+              {t('Поделиться|Share|Бөлісу')} → <PlusSquare size={14} />{' '}
+              {t(
+                'На экран «Домой» → Добавить|Add to Home Screen → Add|Басты экранға қосу → Қосу',
+              )}
+            </p>
+          </div>
+          <div className="install-card">
+            <b>
+              <Smartphone size={16} /> Android
+            </b>
+            <p>
+              Chrome → <MoreVertical size={14} /> →{' '}
+              {t(
+                'Установить приложение или Добавить на главный экран → Подтвердить|Install app or Add to Home screen → Confirm|Қолданбаны орнату немесе Басты экранға қосу → Растау',
+              )}
+            </p>
+          </div>
+        </>
+      )}
+    </Sheet>
+  )
+}
 export function Settings() {
   const { s, t, save, feed, toast } = useHub(),
     nav = useNavigate(),
     modal = useParams().panel,
     open = (v: string) => () => nav('/settings/' + v),
     close = () => nav('/settings', { replace: true })
-  const [panel, set] = useState('')
   const titles = {
     system: 'Системная|System|Жүйелік',
     light: 'Светлая|Light|Жарық',
@@ -142,65 +225,10 @@ export function Settings() {
           />
         </Sheet>
       )}
-      {modal === 'schedule' &&
-        (!panel ? (
-          <Sheet title={t(scheduleLabel)} close={close}>
-            <div className="group">
-              <Row
-                icon={CalendarDays}
-                label={t('Управление|Manage|Басқару')}
-                action={() => nav('/schedule')}
-              />
-              <Row icon={FileUp} label={t(importLabel)} action={() => set('import')} />
-              {[false, true].map((share) => (
-                <Row
-                  key={String(share)}
-                  icon={share ? Share : Download}
-                  label={t(
-                    share
-                      ? 'Поделиться расписанием|Share schedule|Кестемен бөлісу'
-                      : 'Экспорт JSON|Export JSON|JSON экспорттау',
-                  )}
-                  action={() => download('schedule.json', exportSchedule(s.lessons), share)}
-                />
-              ))}
-              {s.profile && findGroupTemplate(s.profile.group) && (
-                <Row
-                  icon={RefreshCw}
-                  label={
-                    t('Шаблон|Template|Үлгі') + ' ' + findGroupTemplate(s.profile.group)!.group
-                  }
-                  action={() => set('seed')}
-                />
-              )}
-            </div>
-          </Sheet>
-        ) : panel === 'seed' ? (
-          <Sheet title={findGroupTemplate(s.profile!.group)?.group || s.profile!.group} close={() => set('')}>
-            <Template
-              group={s.profile!.group}
-              done={() => {
-                set('')
-                close()
-              }}
-            />
-          </Sheet>
-        ) : (
-          <Import close={() => set('')} />
-        ))}
+      {modal === 'schedule' && <ScheduleOptions close={close} showManage />}
       {modal === 'moodle' && <Moodle close={close} />}
       {modal === 'notifications' && <Notifications close={close} />}
-      {modal === 'install' && (
-        <Sheet title={t(install)} close={close}>
-          <p>
-            iPhone · Safari →{' '}
-            {t(
-              'Поделиться → На экран «Домой» → Открывать как веб-приложение|Share → Add to Home Screen → Open as Web App|Бөлісу → Басты экранға қосу → Веб-қолданба ретінде ашу',
-            )}
-          </p>
-          <p>Chrome → ⋮ → {t(install)}</p>
-        </Sheet>
-      )}
+      {modal === 'install' && <InstallSheet title={t(install)} close={close} />}
       {modal === 'about' && (
         <Sheet title="ioStudy · 1.0.0" close={close}>
           <img className="aboutBrand" src={base + 'iostudy-v2-brand.png'} alt="" />
