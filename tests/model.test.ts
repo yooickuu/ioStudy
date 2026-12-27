@@ -19,7 +19,7 @@ import {
   type State,
 } from '../shared/model'
 import { plan } from '../server/reminders'
-import seed from '../shared/se-2628.json'
+import { findGroupTemplate, listGroupTemplates } from '../shared/templates'
 import { calendarUrl, publicIP } from '../server/moodle'
 const monday = '2026-12-28',
   ls = template(' se - 2628 ', monday, '2027-02-01'),
@@ -27,32 +27,35 @@ const monday = '2026-12-28',
 const file = readFileSync('tests/calendar.ics', 'utf8')
 describe('schedule', () => {
   it('loads only requested template', () => {
-    expect(ls).toHaveLength(22)
+    expect(listGroupTemplates()).toHaveLength(28)
+    expect(ls).toHaveLength(13)
     expect(template('other', monday, '2027-01-01')).toHaveLength(0)
+    expect(template('se_2601', monday, '2027-02-01').length).toBeGreaterThan(0)
+    expect(template('SE–2615', monday, '2027-02-01').length).toBeGreaterThan(0)
     expect(Array.from({ length: 7 }, (_, i) => pairs(ls, shift(monday, i)).length)).toEqual([
-      2, 6, 6, 0, 5, 3, 0,
+      1, 3, 3, 0, 4, 2, 0,
     ])
-    for (const [i, { day, ...row }] of seed.entries())
+    for (const [i, { day, ...row }] of findGroupTemplate('SE-2628')!.classes.entries())
       expect(ls[i]).toMatchObject({ ...row, date: shift(monday, day) })
     expect(ls[0].room).toBe('C1.1.328L')
-    expect(ls.filter((l) => l.online)).toHaveLength(2)
-    expect(new Set(ls.map((x) => x.id)).size).toBe(22)
+    expect(ls.filter((l) => l.online)).toHaveLength(0)
+    expect(new Set(ls.map((x) => x.id)).size).toBe(13)
   })
   it('moves one occurrence and retains later classes', () => {
     const p = pairs(ls, monday)[0],
       remaining = remove(ls, p, true),
       date = shift(monday, 3)
     const { all } = mergeLessons(remaining, [{ ...p, date, until: date }])
-    expect(pairs(all, monday)).toHaveLength(1)
+    expect(pairs(all, monday)).toHaveLength(0)
     expect(pairs(all, date)).toHaveLength(1)
-    expect(pairs(all, shift(monday, 7))).toHaveLength(2)
-    expect(pairs(remove(ls, p, false), shift(monday, 7))).toHaveLength(1)
+    expect(pairs(all, shift(monday, 7))).toHaveLength(1)
+    expect(pairs(remove(ls, p, false), shift(monday, 7))).toHaveLength(0)
     expect(pairs(all, '2027-02-08')).toHaveLength(0)
   })
   it('selects current, next and future', () => {
     expect(nextPair(ls, start)?.start).toBe('12:00')
     expect(nextPair(ls, start + 600000)?.start).toBe('12:00')
-    expect(nextPair(ls, epoch(monday + 'T12:50'))?.start).toBe('13:05')
+    expect(nextPair(ls, epoch(monday + 'T13:55'))?.start).toBe('10:00')
     expect(nextPair(ls, epoch('2026-12-31T12:00'))?.on).toBe('2027-01-01')
     expect(nextPair([], start)).toBeUndefined()
   })
@@ -64,7 +67,7 @@ describe('schedule', () => {
     expect(read[0].teacher).toBe('Edited')
     expect(mergeLessons(ls, read).rejected).toBe(1)
     expect(mergeLessons([], read).all).toHaveLength(1)
-    await expect(readSchedule(json.replace('12:50', '11:50'), 'json')).rejects.toThrow()
+    await expect(readSchedule(json.replace('13:55', '11:50'), 'json')).rejects.toThrow()
   })
   it('imports CSV and ICS lessons', async () => {
     const csv = await readSchedule(

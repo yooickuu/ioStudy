@@ -1,4 +1,4 @@
-import se2628 from '../se-2628.json'
+import seTrimester2 from './se-trimester2.json'
 
 export type TemplateClass = {
   day: number
@@ -15,21 +15,25 @@ export type GroupTemplate = {
   group: string
   program: string
   year: number
+  trimester: number
   classes: TemplateClass[]
 }
 
 /**
- * Add new group schedules here: drop a structured JSON file into shared/templates/
- * and register one entry below. Keys are matched ignoring case, spaces, and dashes.
+ * Group schedule registry. Keys are matched ignoring case, spaces, underscores,
+ * missing dashes, and different dash characters.
+ * Optional PE and foreign language entries are stored separately in
+ * se-trimester2-optional.json and are never added automatically.
  */
-const registry: GroupTemplate[] = [
-  {
-    group: 'SE-2628',
-    program: 'Software Engineering',
-    year: 1,
-    classes: se2628 as TemplateClass[],
-  },
-]
+const registry: GroupTemplate[] = Object.entries(
+  seTrimester2 as Record<string, TemplateClass[]>,
+).map(([group, classes]) => ({
+  group,
+  program: 'Software Engineering',
+  year: 1,
+  trimester: 2,
+  classes,
+}))
 
 const compact = (value: string) =>
   value

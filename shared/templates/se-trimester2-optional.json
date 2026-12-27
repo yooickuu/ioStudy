@@ -1,0 +1,816 @@
+{
+  "SE-2601": [
+    {
+      "day": 0,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Physical Education - Volleyball",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Zhanabekov E.B."
+    },
+    {
+      "day": 1,
+      "start": "08:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.1.224P",
+      "online": false,
+      "teacher": "Ishchanova A.A."
+    },
+    {
+      "day": 4,
+      "start": "08:00",
+      "end": "08:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.1.224P",
+      "online": false,
+      "teacher": "Ishchanova A.A."
+    }
+  ],
+  "SE-2602": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.2.230P",
+      "online": false,
+      "teacher": "Aldaberdikyzy A."
+    },
+    {
+      "day": 0,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Physical Education - Volleyball",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Makazhanova G.B."
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.2.230P",
+      "online": false,
+      "teacher": "Aldaberdikyzy A."
+    }
+  ],
+  "SE-2603": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.1.225P",
+      "online": false,
+      "teacher": "Almukhambetova A.S."
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.1.225P",
+      "online": false,
+      "teacher": "Almukhambetova A.S."
+    },
+    {
+      "day": 5,
+      "start": "16:00",
+      "end": "17:50",
+      "subject": "Physical Education - Fitness",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Makazhanova G.B."
+    }
+  ],
+  "SE-2604": [
+    {
+      "day": 0,
+      "start": "16:00",
+      "end": "17:50",
+      "subject": "Physical Education - Table Tennis",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Shayakhmetov N.U."
+    },
+    {
+      "day": 1,
+      "start": "08:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.1.347P",
+      "online": false,
+      "teacher": "Ardak B."
+    },
+    {
+      "day": 4,
+      "start": "08:00",
+      "end": "08:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.1.347P",
+      "online": false,
+      "teacher": "Ardak B."
+    }
+  ],
+  "SE-2605": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.1.225P",
+      "online": false,
+      "teacher": "Almukhambetova A.S."
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.1.225P",
+      "online": false,
+      "teacher": "Almukhambetova A.S."
+    }
+  ],
+  "SE-2606": [
+    {
+      "day": 1,
+      "start": "08:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.2.227P",
+      "online": false,
+      "teacher": "Zhenisbayeva M.S."
+    },
+    {
+      "day": 4,
+      "start": "08:00",
+      "end": "08:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.2.227P",
+      "online": false,
+      "teacher": "Zhenisbayeva M.S."
+    },
+    {
+      "day": 5,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Physical Education - Fitness",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Kanagat M.M."
+    }
+  ],
+  "SE-2607": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.2.225P",
+      "online": false,
+      "teacher": "Abzhaparova M."
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.2.225P",
+      "online": false,
+      "teacher": "Abzhaparova M."
+    }
+  ],
+  "SE-2608": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.1.225P",
+      "online": false,
+      "teacher": "Almukhambetova A.S."
+    },
+    {
+      "day": 2,
+      "start": "16:00",
+      "end": "17:50",
+      "subject": "Physical Education - Fitness",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Kubyshev A.A."
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.1.225P",
+      "online": false,
+      "teacher": "Almukhambetova A.S."
+    }
+  ],
+  "SE-2609": [
+    {
+      "day": 1,
+      "start": "08:00",
+      "end": "09:50",
+      "subject": "Foreign (Chinese) Language 2 (A2)",
+      "kind": "Практика",
+      "room": "C1.2.222P",
+      "online": false,
+      "teacher": "Tuyakova L.B."
+    },
+    {
+      "day": 2,
+      "start": "16:00",
+      "end": "17:50",
+      "subject": "Physical Education - Volleyball",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Abenov M.T."
+    },
+    {
+      "day": 4,
+      "start": "13:05",
+      "end": "13:55",
+      "subject": "Foreign (Chinese) Language 2 (A2)",
+      "kind": "Практика",
+      "room": "C1.2.228P",
+      "online": false,
+      "teacher": "Tuyakova L.B."
+    }
+  ],
+  "SE-2610": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.1.225P",
+      "online": false,
+      "teacher": "Almukhambetova A.S."
+    },
+    {
+      "day": 0,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Physical Education - Volleyball",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Makazhanova G.B."
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.1.225P",
+      "online": false,
+      "teacher": "Almukhambetova A.S."
+    }
+  ],
+  "SE-2611": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.3.232P",
+      "online": false,
+      "teacher": "Seksenbayeva A.K."
+    },
+    {
+      "day": 2,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Physical Education - Basketball",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Sadvokasova S.Zh."
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.3.232P",
+      "online": false,
+      "teacher": "Seksenbayeva A.K."
+    }
+  ],
+  "SE-2612": [
+    {
+      "day": 3,
+      "start": "14:00",
+      "end": "14:50",
+      "subject": "Physical Education",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": ""
+    },
+    {
+      "day": 4,
+      "start": "14:00",
+      "end": "14:50",
+      "subject": "Foreign (Korean) Language 2 (A1.2)",
+      "kind": "Практика",
+      "room": "C1.3.232P",
+      "online": false,
+      "teacher": "Belyalova A.E."
+    },
+    {
+      "day": 5,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Foreign (Korean) Language 2 (A1.2)",
+      "kind": "Практика",
+      "room": "C1.3.232P",
+      "online": false,
+      "teacher": "Belyalova A.E."
+    }
+  ],
+  "SE-2613": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.3.318P",
+      "online": false,
+      "teacher": "Salkenova A.B."
+    },
+    {
+      "day": 1,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Physical Education - Basketball",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Sadvokasova S.Zh."
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.3.318P",
+      "online": false,
+      "teacher": "Salkenova A.B."
+    }
+  ],
+  "SE-2614": [
+    {
+      "day": 1,
+      "start": "08:00",
+      "end": "09:50",
+      "subject": "Foreign (Chinese) Language 2 (A2)",
+      "kind": "Практика",
+      "room": "C1.2.222P",
+      "online": false,
+      "teacher": "Tuyakova L.B."
+    },
+    {
+      "day": 3,
+      "start": "16:00",
+      "end": "17:50",
+      "subject": "Physical Education - Volleyball",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Zhanabekov E.B."
+    },
+    {
+      "day": 4,
+      "start": "13:05",
+      "end": "13:55",
+      "subject": "Foreign (Chinese) Language 2 (A2)",
+      "kind": "Практика",
+      "room": "C1.2.228P",
+      "online": false,
+      "teacher": "Tuyakova L.B."
+    }
+  ],
+  "SE-2615": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.3.318P",
+      "online": false,
+      "teacher": "Salkenova A.B."
+    },
+    {
+      "day": 4,
+      "start": "16:00",
+      "end": "17:50",
+      "subject": "Physical Education - Fitness",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Shayakhmetov N.U."
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.3.318P",
+      "online": false,
+      "teacher": "Salkenova A.B."
+    }
+  ],
+  "SE-2616": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.1.228P",
+      "online": false,
+      "teacher": "Zhumagaliyeva G.Zh."
+    },
+    {
+      "day": 1,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Physical Education - Football",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Shayakhmetov N.U."
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.1.228P",
+      "online": false,
+      "teacher": "Zhumagaliyeva G.Zh."
+    }
+  ],
+  "SE-2617": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.2.226P",
+      "online": false,
+      "teacher": "Abdashim D.E."
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.2.226P",
+      "online": false,
+      "teacher": "Abdashim D.E."
+    }
+  ],
+  "SE-2618": [
+    {
+      "day": 1,
+      "start": "08:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.1.355P",
+      "online": false,
+      "teacher": "Seidin A."
+    },
+    {
+      "day": 4,
+      "start": "08:00",
+      "end": "08:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.1.355P",
+      "online": false,
+      "teacher": "Seidin A."
+    },
+    {
+      "day": 4,
+      "start": "16:00",
+      "end": "17:50",
+      "subject": "Physical Education - Fitness",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Askapov S.N."
+    }
+  ],
+  "SE-2619": [
+    {
+      "day": 1,
+      "start": "08:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.2.230P",
+      "online": false,
+      "teacher": "Aldaberdikyzy A."
+    },
+    {
+      "day": 4,
+      "start": "08:00",
+      "end": "08:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.2.230P",
+      "online": false,
+      "teacher": "Aldaberdikyzy A."
+    },
+    {
+      "day": 4,
+      "start": "16:00",
+      "end": "17:50",
+      "subject": "Physical Education - Skiing",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Kubyshev A.A."
+    }
+  ],
+  "SE-2620": [
+    {
+      "day": 1,
+      "start": "08:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.3.232P",
+      "online": false,
+      "teacher": "Seksenbayeva A.K."
+    },
+    {
+      "day": 2,
+      "start": "16:00",
+      "end": "17:50",
+      "subject": "Physical Education - Fitness",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Kubyshev A.A."
+    },
+    {
+      "day": 4,
+      "start": "08:00",
+      "end": "08:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.3.232P",
+      "online": false,
+      "teacher": "Seksenbayeva A.K."
+    }
+  ],
+  "SE-2621": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign (Chinese) Language 2 (A2)",
+      "kind": "Практика",
+      "room": "C1.1.227P",
+      "online": false,
+      "teacher": "Muldagaliyev A."
+    },
+    {
+      "day": 3,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Physical Education - Basketball",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Sadvokasova S.Zh."
+    },
+    {
+      "day": 4,
+      "start": "08:00",
+      "end": "08:50",
+      "subject": "Foreign (Chinese) Language 2 (A2)",
+      "kind": "Практика",
+      "room": "C1.1.253P",
+      "online": false,
+      "teacher": "Muldagaliyev A."
+    }
+  ],
+  "SE-2622": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign (Chinese) Language 2 (A2)",
+      "kind": "Практика",
+      "room": "C1.1.227P",
+      "online": false,
+      "teacher": "Muldagaliyev A."
+    },
+    {
+      "day": 1,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Physical Education - TPE (therapeutic physical education)",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Makazhanova G.B."
+    },
+    {
+      "day": 4,
+      "start": "08:00",
+      "end": "08:50",
+      "subject": "Foreign (Chinese) Language 2 (A2)",
+      "kind": "Практика",
+      "room": "C1.1.253P",
+      "online": false,
+      "teacher": "Muldagaliyev A."
+    }
+  ],
+  "SE-2623": [
+    {
+      "day": 0,
+      "start": "16:00",
+      "end": "17:50",
+      "subject": "Physical Education - Table Tennis",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Shayakhmetov N.U."
+    },
+    {
+      "day": 4,
+      "start": "14:00",
+      "end": "14:50",
+      "subject": "Foreign (Korean) Language 2 (A1.2)",
+      "kind": "Практика",
+      "room": "C1.3.232P",
+      "online": false,
+      "teacher": "Belyalova A.E."
+    },
+    {
+      "day": 5,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Foreign (Korean) Language 2 (A1.2)",
+      "kind": "Практика",
+      "room": "C1.3.232P",
+      "online": false,
+      "teacher": "Belyalova A.E."
+    }
+  ],
+  "SE-2624": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.3.223P",
+      "online": false,
+      "teacher": "Johnson T."
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (B2)",
+      "kind": "Практика",
+      "room": "C1.3.223P",
+      "online": false,
+      "teacher": "Johnson T."
+    }
+  ],
+  "SE-2625": [
+    {
+      "day": 1,
+      "start": "08:00",
+      "end": "09:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.1.253P",
+      "online": false,
+      "teacher": "Smagulova A.O."
+    },
+    {
+      "day": 1,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Physical Education",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": ""
+    },
+    {
+      "day": 4,
+      "start": "08:00",
+      "end": "08:50",
+      "subject": "Foreign Language 2 (C1)",
+      "kind": "Практика",
+      "room": "C1.2.250L",
+      "online": false,
+      "teacher": "Smagulova A.O."
+    }
+  ],
+  "SE-2626": [
+    {
+      "day": 3,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Physical Education - Table Tennis",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Shayakhmetov N.U."
+    },
+    {
+      "day": 4,
+      "start": "08:00",
+      "end": "08:50",
+      "subject": "Foreign (Chinese) Language 2 (A2)",
+      "kind": "Практика",
+      "room": "C1.1.253P",
+      "online": false,
+      "teacher": "Muldagaliyev A."
+    }
+  ],
+  "SE-2627": [
+    {
+      "day": 0,
+      "start": "10:00",
+      "end": "11:50",
+      "subject": "Foreign (Chinese) Language 2 (A2)",
+      "kind": "Практика",
+      "room": "C1.2.227P",
+      "online": false,
+      "teacher": "Tuyakova L.B."
+    },
+    {
+      "day": 3,
+      "start": "14:00",
+      "end": "14:50",
+      "subject": "Foreign (Chinese) Language 2 (A2)",
+      "kind": "Практика",
+      "room": "C1.2.228P",
+      "online": false,
+      "teacher": "Tuyakova L.B."
+    },
+    {
+      "day": 5,
+      "start": "14:00",
+      "end": "15:50",
+      "subject": "Physical Education - Badminton",
+      "kind": "Практика",
+      "room": "Gym",
+      "online": false,
+      "teacher": "Sadvokasova S.Zh."
+    }
+  ]
+}
